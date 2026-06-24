@@ -64,3 +64,19 @@ Results:
 - Replace deterministic paper-profile bootstrap with LLM-backed extraction using the same output schema.
 - Add attach adjudication with candidate retrieval and explicit rejected alternatives.
 - Add evaluation fixtures for label accuracy, attach@k, relation precision, and quote validity.
+
+### 2026-06-24 CST - Phase 1 And Phase 2 Scaffold
+
+- Goal: implement formal data contracts and explicit LLM-backed paper profile extraction.
+- Actions taken:
+  - added schema version constants and contract validation;
+  - added OpenAI-compatible JSON LLM client;
+  - added LLM paper profile extraction with output normalization and schema validation;
+  - added `--profile-mode llm` and LLM connection flags to `profile-papers`;
+  - preserved deterministic profile mode as a bootstrap/testing mode, not as a silent fallback.
+- OpenAlex policy: author, institution, reference, and citation fields remain optional and are not required for profile extraction.
+- Verification:
+  - `PYTHONPATH=src python -m py_compile $(find src tests -type f -name '*.py')`: passed.
+  - `PYTHONPATH=src python -m pytest -q`: `9 passed`.
+  - deterministic CLI `profile-papers -> build-graph -> attach-paper`: passed under `/tmp/researchkg_phase12`.
+  - `git diff --check`: passed.

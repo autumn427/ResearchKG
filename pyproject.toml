@@ -30,13 +30,17 @@ researchkg = "cli:main"
 [tool.setuptools]
 py-modules = [
   "cli",
+  "contracts",
   "fileio",
   "lineage_graph",
+  "llm_client",
   "models",
   "paper_attach",
   "paper_profile",
+  "paper_profile_llm",
   "pipeline",
   "provenance_schema",
+  "schema_versions",
 ]
 
 [tool.pytest.ini_options]

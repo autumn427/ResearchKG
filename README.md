@@ -41,6 +41,18 @@ PYTHONPATH=src python -m cli build-graph --profiles /tmp/researchkg_profiles.jso
 PYTHONPATH=src python -m cli attach-paper --paper tests/fixtures/papers.jsonl --graph-root /tmp/researchkg_graph
 ```
 
+LLM profile extraction is explicit and does not silently fall back:
+
+```bash
+PYTHONPATH=src python -m cli profile-papers \
+  --papers tests/fixtures/papers.jsonl \
+  --output /tmp/researchkg_profiles.jsonl \
+  --profile-mode llm \
+  --llm-model Qwen3-235B-FP8 \
+  --llm-base-url http://127.0.0.1:8001/v1 \
+  --llm-api-key-env RESEARCHKG_LLM_API_KEY
+```
+
 Installed entry point:
 
 ```bash

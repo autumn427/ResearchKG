@@ -3,6 +3,14 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from schema_versions import (
+    ATTACH_REPORT_SCHEMA_VERSION,
+    LINEAGE_EDGE_SCHEMA_VERSION,
+    LINEAGE_NODE_SCHEMA_VERSION,
+    PAPER_INPUT_SCHEMA_VERSION,
+    PAPER_PROFILE_SCHEMA_VERSION,
+)
+
 
 @dataclass
 class Paper:
@@ -24,7 +32,7 @@ class Paper:
         return "\n".join(part.strip() for part in parts if part and part.strip())
 
     def to_record(self) -> dict[str, Any]:
-        return asdict(self)
+        return {"schema_version": PAPER_INPUT_SCHEMA_VERSION, **asdict(self)}
 
 
 @dataclass
@@ -70,6 +78,7 @@ class PaperProfile:
 
     def to_record(self) -> dict[str, Any]:
         return {
+            "schema_version": PAPER_PROFILE_SCHEMA_VERSION,
             "paper_id": self.paper_id,
             "title": self.title,
             "year": self.year,
@@ -92,7 +101,7 @@ class LineageNode:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def to_record(self) -> dict[str, Any]:
-        return asdict(self)
+        return {"schema_version": LINEAGE_NODE_SCHEMA_VERSION, **asdict(self)}
 
 
 @dataclass
@@ -107,6 +116,7 @@ class LineageEdge:
 
     def to_record(self) -> dict[str, Any]:
         return {
+            "schema_version": LINEAGE_EDGE_SCHEMA_VERSION,
             "edge_id": self.edge_id,
             "source_id": self.source_id,
             "target_id": self.target_id,
@@ -116,3 +126,6 @@ class LineageEdge:
             "metadata": self.metadata,
         }
 
+
+def attach_report_schema_version() -> str:
+    return ATTACH_REPORT_SCHEMA_VERSION

@@ -5,6 +5,7 @@ from typing import Any
 
 from fileio import as_str_list, iter_jsonl, normalize_space, read_json_or_jsonl, write_json, write_jsonl
 from models import Evidence, LineageEdge, LineageNode, PaperProfile
+from schema_versions import LINEAGE_GRAPH_SCHEMA_VERSION, PAPER_PROFILE_SCHEMA_VERSION
 
 
 DIMENSION_RELATION_TYPES = {
@@ -80,7 +81,7 @@ def write_graph(root: str | Path, nodes: list[LineageNode], edges: list[LineageE
     root = Path(root)
     node_count = write_jsonl(root / "graph" / "nodes.jsonl", (row.to_record() for row in nodes))
     edge_count = write_jsonl(root / "graph" / "edges.jsonl", (row.to_record() for row in edges))
-    summary = {"nodes": node_count, "edges": edge_count}
+    summary = {"schema_version": LINEAGE_GRAPH_SCHEMA_VERSION, "nodes": node_count, "edges": edge_count}
     write_json(root / "graph" / "summary.json", summary)
     return summary
 
@@ -118,6 +119,8 @@ def dimension_node_id_for(dimension_id: str, label: str) -> str:
 def _profile_from_row(row: dict[str, Any]) -> PaperProfile:
     from models import DimensionLabel, PaperProfile
 
+    if row.get("schema_version") != PAPER_PROFILE_SCHEMA_VERSION:
+        raise ValueError(f"Paper profile row missing schema_version={PAPER_PROFILE_SCHEMA_VERSION}")
     labels = []
     for label_row in row.get("dimension_labels", []):
         labels.append(
@@ -185,4 +188,3 @@ def _edge_from_row(row: dict[str, Any]) -> LineageEdge:
         ],
         metadata=dict(row.get("metadata") or {}),
     )
-

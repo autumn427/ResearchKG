@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from contracts import validate_paper, validate_paper_input_record
 from fileio import as_str_list, normalize_space, read_json_or_jsonl
 from models import DimensionLabel, Evidence, Paper, PaperProfile
 from provenance_schema import DimensionSpec, load_dimensions
@@ -11,7 +12,15 @@ from provenance_schema import DimensionSpec, load_dimensions
 def load_papers(path: str | Path) -> list[Paper]:
     value = read_json_or_jsonl(path)
     rows = value if isinstance(value, list) else [value]
-    return [paper_from_record(row) for row in rows if isinstance(row, dict)]
+    papers = []
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError(f"{path}: row {index} must be an object")
+        validate_paper_input_record(row, source=f"{path}: row {index}")
+        paper = paper_from_record(row)
+        validate_paper(paper, source=f"{path}: row {index}")
+        papers.append(paper)
+    return papers
 
 
 def paper_from_record(row: dict[str, Any]) -> Paper:
@@ -51,7 +60,7 @@ def build_paper_profile(
     dimensions = dimensions or load_dimensions()
     text = _profile_text(paper)
     labels = [_label_dimension(paper, dimension, text) for dimension in dimensions]
-    return PaperProfile(
+    profile = PaperProfile(
         paper_id=paper.paper_id,
         title=paper.title,
         year=paper.year,
@@ -68,6 +77,7 @@ def build_paper_profile(
             "profile_builder": "deterministic_keyword_bootstrap",
         },
     )
+    return profile
 
 
 def _label_dimension(paper: Paper, dimension: DimensionSpec, text: str) -> DimensionLabel | None:
@@ -153,4 +163,3 @@ def _entity_hints(paper: Paper, dimensions: list[DimensionSpec]) -> list[dict[st
                     }
                 )
     return hints[:24]
-

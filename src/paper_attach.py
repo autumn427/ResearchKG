@@ -5,7 +5,7 @@ from typing import Any
 
 from fileio import write_json, write_jsonl
 from lineage_graph import graph_from_profiles, load_graph, merge_graph, write_graph
-from models import LineageEdge, LineageNode, Paper
+from models import LineageEdge, LineageNode, Paper, attach_report_schema_version
 from paper_profile import build_paper_profile, load_papers
 from provenance_schema import load_dimensions
 
@@ -25,6 +25,7 @@ def attach_paper(
     write_graph(graph_root, merged_nodes, merged_edges)
     output_root = Path(graph_root) / "attached" / profile.paper_id
     report = {
+        "schema_version": attach_report_schema_version(),
         "paper_id": profile.paper_id,
         "title": profile.title,
         "profile": profile.to_record(),
@@ -128,4 +129,3 @@ def _esc(value: Any) -> str:
         .replace(">", "&gt;")
         .replace('"', "&quot;")
     )
-

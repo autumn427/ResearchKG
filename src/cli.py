@@ -32,6 +32,10 @@ def main(argv: list[str] | None = None) -> int:
     attach_parser.add_argument("--paper", required=True, type=Path)
     attach_parser.add_argument("--graph-root", required=True, type=Path)
     attach_parser.add_argument("--dimensions", type=Path)
+    attach_parser.add_argument("--profile-mode", choices=["deterministic", "llm"], default="deterministic")
+    attach_parser.add_argument("--attach-mode", choices=["deterministic", "llm"], default="deterministic")
+    attach_parser.add_argument("--candidate-limit", type=int, default=24)
+    _add_llm_args(attach_parser)
 
     args = parser.parse_args(argv)
     if args.command == "profile-papers":
@@ -67,8 +71,24 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "attach-paper":
-        reports = attach_papers(args.paper, graph_root=args.graph_root, dimensions_path=args.dimensions)
-        summary = {"attached": len(reports), "graph_root": str(args.graph_root)}
+        profile_client = _llm_client_from_args(args) if args.profile_mode == "llm" else None
+        attach_client = _llm_client_from_args(args) if args.attach_mode == "llm" else None
+        reports = attach_papers(
+            args.paper,
+            graph_root=args.graph_root,
+            dimensions_path=args.dimensions,
+            profile_mode=args.profile_mode,
+            attach_mode=args.attach_mode,
+            profile_client=profile_client,
+            attach_client=attach_client,
+            candidate_limit=args.candidate_limit,
+        )
+        summary = {
+            "attached": len(reports),
+            "graph_root": str(args.graph_root),
+            "profile_mode": args.profile_mode,
+            "attach_mode": args.attach_mode,
+        }
         write_json(args.graph_root / "attached" / "summary.json", summary)
         print(json.dumps(summary, ensure_ascii=False))
         return 0

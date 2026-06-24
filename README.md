@@ -41,7 +41,8 @@ PYTHONPATH=src python -m cli build-graph --profiles /tmp/researchkg_profiles.jso
 PYTHONPATH=src python -m cli attach-paper --paper tests/fixtures/papers.jsonl --graph-root /tmp/researchkg_graph
 ```
 
-LLM profile extraction is explicit and does not silently fall back:
+LLM profile extraction and LLM attach adjudication are explicit and do not
+silently fall back:
 
 ```bash
 PYTHONPATH=src python -m cli profile-papers \
@@ -51,7 +52,19 @@ PYTHONPATH=src python -m cli profile-papers \
   --llm-model Qwen3-235B-FP8 \
   --llm-base-url http://127.0.0.1:8001/v1 \
   --llm-api-key-env RESEARCHKG_LLM_API_KEY
+
+PYTHONPATH=src python -m cli attach-paper \
+  --paper tests/fixtures/papers.jsonl \
+  --graph-root /tmp/researchkg_graph \
+  --attach-mode llm \
+  --candidate-limit 24 \
+  --llm-model Qwen3-235B-FP8 \
+  --llm-base-url http://127.0.0.1:8001/v1 \
+  --llm-api-key-env RESEARCHKG_LLM_API_KEY
 ```
+
+Attach reports include retrieved candidates, accepted base dimension edges,
+accepted LLM attach edges, and a review queue for rejected or uncertain edges.
 
 Installed entry point:
 

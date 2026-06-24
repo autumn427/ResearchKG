@@ -7,11 +7,14 @@ import pytest
 
 from cli import main
 from fileio import iter_jsonl
-from lineage_graph import PAPER_RELATION_TYPES, graph_from_profiles
+from lineage_graph import PAPER_RELATION_TYPES, graph_from_profiles, write_graph
 from llm_client import LLMResult
+from models import Paper
 from paper_attach import attach_papers
+from paper_attach_llm import attach_edges_from_llm_output
 from paper_profile import build_paper_profile, load_papers
 from paper_profile_llm import build_paper_profile_with_llm
+from paper_retrieval import retrieve_attach_candidates
 from provenance_schema import load_dimensions
 from schema_versions import PAPER_PROFILE_SCHEMA_VERSION
 
@@ -69,6 +72,7 @@ def test_attach_paper_writes_report_and_graph(tmp_path: Path) -> None:
     )
     reports = attach_papers(papers_path, graph_root=tmp_path / "run")
     assert reports[0]["attached_edge_ids"]
+    assert reports[0]["attach_mode"] == "deterministic"
     assert (tmp_path / "run" / "graph" / "nodes.jsonl").exists()
     assert (tmp_path / "run" / "attached" / "new1" / "attached_paper_report.html").exists()
 
@@ -148,6 +152,118 @@ def test_cli_llm_mode_requires_credentials(tmp_path: Path, monkeypatch: pytest.M
                 "--output",
                 str(profiles_path),
                 "--profile-mode",
+                "llm",
+                "--llm-model",
+                "test-model",
+                "--llm-api-key-env",
+                "RESEARCHKG_LLM_API_KEY",
+            ]
+        )
+
+
+def test_retrieve_attach_candidates_includes_label_and_existing_paper_nodes() -> None:
+    papers = load_papers(Path(__file__).parent / "fixtures" / "papers.jsonl")
+    existing_nodes, existing_edges = graph_from_profiles([build_paper_profile(papers[0])])
+    new_profile = build_paper_profile(
+        Paper(
+            paper_id="new-candidate",
+            title="Large language model systems for scientific paper search",
+            abstract="We introduce a large language model method that builds a literature knowledge graph for scientific discovery and paper search.",
+        )
+    )
+    candidates = retrieve_attach_candidates(new_profile, existing_nodes, existing_edges, limit=20)
+    node_ids = {row["node_id"] for row in candidates}
+    assert "method:large_language_models" in node_ids
+    assert "paper:p1" in node_ids
+    assert candidates[0]["score"] >= candidates[-1]["score"]
+
+
+def test_llm_attach_accepts_candidate_target_and_valid_profile_evidence(tmp_path: Path) -> None:
+    fixture_papers = load_papers(Path(__file__).parent / "fixtures" / "papers.jsonl")
+    nodes, edges = graph_from_profiles([build_paper_profile(fixture_papers[0])])
+    graph_root = tmp_path / "graph"
+    write_graph(graph_root, nodes, edges)
+    papers_path = tmp_path / "new.jsonl"
+    _write_jsonl(
+        papers_path,
+        [
+            {
+                "paper_id": "new-llm",
+                "title": "Extending large language model agents for literature discovery",
+                "abstract": "We introduce a large language model method for scientific discovery and paper search.",
+                "keywords": ["large language model", "paper search"],
+            }
+        ],
+    )
+    client = FakeLLMClient(
+        {
+            "edges": [
+                {
+                    "source_id": "",
+                    "target_id": "paper:p1",
+                    "relation_type": "extends",
+                    "confidence": 0.86,
+                    "evidence": [
+                        {
+                            "source": "profile.summary",
+                            "quote": "Extending large language model agents for literature discovery",
+                            "rationale": "Both papers center on LLM-based literature discovery.",
+                        }
+                    ],
+                }
+            ],
+            "review_queue": [],
+        }
+    )
+    reports = attach_papers(
+        papers_path,
+        graph_root=graph_root,
+        attach_mode="llm",
+        attach_client=client,
+    )
+    assert reports[0]["llm_attach_edge_ids"] == ["llm_attach:extends:paper:new-llm:paper:p1"]
+    assert reports[0]["review_queue"] == []
+    llm_records_path = graph_root / "attached" / "new-llm" / "attached_paper_llm_records.jsonl"
+    assert list(iter_jsonl(llm_records_path))[0]["task"] == "paper_attach_adjudication"
+
+
+def test_llm_attach_rejects_invalid_target_relation_and_evidence() -> None:
+    profile = build_paper_profile(load_papers(Path(__file__).parent / "fixtures" / "papers.jsonl")[0])
+    edges, review_queue = attach_edges_from_llm_output(
+        profile,
+        {
+            "edges": [
+                {
+                    "source_id": "paper:p1",
+                    "target_id": "paper:not-a-candidate",
+                    "relation_type": "made_up_relation",
+                    "confidence": 0.9,
+                    "evidence": [{"source": "profile", "quote": "not present in the profile"}],
+                }
+            ],
+            "review_queue": [],
+        },
+        candidates=[{"node_id": "paper:p2"}],
+    )
+    assert edges == []
+    assert review_queue[0]["reasons"] == [
+        "invalid_target_id",
+        "invalid_relation_type",
+        "missing_valid_profile_evidence",
+    ]
+
+
+def test_cli_llm_attach_mode_requires_credentials(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("RESEARCHKG_LLM_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="Missing LLM API key"):
+        main(
+            [
+                "attach-paper",
+                "--paper",
+                str(Path(__file__).parent / "fixtures" / "papers.jsonl"),
+                "--graph-root",
+                str(tmp_path / "graph"),
+                "--attach-mode",
                 "llm",
                 "--llm-model",
                 "test-model",

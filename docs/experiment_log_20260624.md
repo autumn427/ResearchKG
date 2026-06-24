@@ -80,3 +80,18 @@ Results:
   - `PYTHONPATH=src python -m pytest -q`: `9 passed`.
   - deterministic CLI `profile-papers -> build-graph -> attach-paper`: passed under `/tmp/researchkg_phase12`.
   - `git diff --check`: passed.
+
+### 2026-06-24 CST - Phase 3 Attach Retrieval And LLM Adjudication
+
+- Goal: add candidate retrieval and explicit LLM-backed attach adjudication without depending on OpenAlex citation completeness.
+- Actions taken:
+  - added `src/paper_retrieval.py` for deterministic attach candidate recall;
+  - added `src/paper_attach_llm.py` for LLM attach prompt rendering and strict output filtering;
+  - extended `attach-paper` with `--profile-mode`, `--attach-mode`, `--candidate-limit`, and LLM connection flags;
+  - updated attach reports with candidate nodes, base edge ids, LLM attach edge ids, review queue, and optional LLM record path;
+  - limited accepted LLM attach evidence to profile label evidence quotes or paper titles, not generated summaries;
+  - preserved deterministic attach as a bootstrap/testing mode and made LLM attach fail loudly when no client is configured.
+- OpenAlex policy: candidate retrieval and attach adjudication use only paper profiles and existing graph nodes/edges. Citation ids and OpenAlex references remain optional.
+- Verification:
+  - `PYTHONPATH=src python -m py_compile $(find src tests -type f -name '*.py')`: passed.
+  - `PYTHONPATH=src python -m pytest -q`: `13 passed`.

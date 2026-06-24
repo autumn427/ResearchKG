@@ -36,6 +36,22 @@ Each non-unknown dimension label must carry direct evidence. LLM mode is an
 explicit CLI mode and fails loudly if credentials, model, or JSON output are
 invalid.
 
+Attach reports use `researchkg.attach_report.v1`. Candidate records use
+`researchkg.attach_candidate.v1`. Candidate retrieval is deterministic and ranks
+existing graph nodes from:
+
+- exact shared dimension labels;
+- shared dimension axes;
+- existing paper nodes connected to shared labels;
+- token overlap between the new paper profile and node labels/metadata.
+
+LLM attach adjudication is optional and explicit. The LLM can only attach the
+new paper node to retrieved candidate nodes, must use an accepted relation type,
+and must provide evidence quotes found in profile label evidence or the paper
+title. Generated summaries are not treated as original evidence for accepting
+attach edges. Invalid targets, invalid relation types, and unsupported evidence
+go to the review queue instead of becoming graph edges.
+
 Active dimensions:
 
 - `research_field`

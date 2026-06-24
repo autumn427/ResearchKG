@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from fileio import write_json, write_jsonl
+from lineage_graph import graph_from_profiles, write_graph
+from paper_attach import attach_papers
+from paper_profile import build_paper_profile, load_papers
+from provenance_schema import load_dimensions
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="researchkg", description="Build paper provenance profiles and lineage graphs.")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    profile_parser = subparsers.add_parser("profile-papers", help="Extract deterministic paper profiles.")
+    profile_parser.add_argument("--papers", required=True, type=Path)
+    profile_parser.add_argument("--output", required=True, type=Path)
+    profile_parser.add_argument("--dimensions", type=Path)
+
+    graph_parser = subparsers.add_parser("build-graph", help="Build a lineage graph from paper profiles.")
+    graph_parser.add_argument("--profiles", required=True, type=Path)
+    graph_parser.add_argument("--output-root", required=True, type=Path)
+
+    attach_parser = subparsers.add_parser("attach-paper", help="Attach one or more new papers to an existing lineage graph.")
+    attach_parser.add_argument("--paper", required=True, type=Path)
+    attach_parser.add_argument("--graph-root", required=True, type=Path)
+    attach_parser.add_argument("--dimensions", type=Path)
+
+    args = parser.parse_args(argv)
+    if args.command == "profile-papers":
+        dimensions = load_dimensions(args.dimensions)
+        profiles = [build_paper_profile(paper, dimensions=dimensions).to_record() for paper in load_papers(args.papers)]
+        write_jsonl(args.output, profiles)
+        print(json.dumps({"profiles": len(profiles), "output": str(args.output)}, ensure_ascii=False))
+        return 0
+
+    if args.command == "build-graph":
+        from lineage_graph import load_profiles
+
+        profiles = load_profiles(args.profiles)
+        nodes, edges = graph_from_profiles(profiles)
+        summary = write_graph(args.output_root, nodes, edges)
+        print(json.dumps({"output_root": str(args.output_root), **summary}, ensure_ascii=False))
+        return 0
+
+    if args.command == "attach-paper":
+        reports = attach_papers(args.paper, graph_root=args.graph_root, dimensions_path=args.dimensions)
+        summary = {"attached": len(reports), "graph_root": str(args.graph_root)}
+        write_json(args.graph_root / "attached" / "summary.json", summary)
+        print(json.dumps(summary, ensure_ascii=False))
+        return 0
+
+    raise ValueError(f"Unknown command: {args.command}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

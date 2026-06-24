@@ -1,0 +1,64 @@
+[
+  {
+    "dimension_id": "research_field",
+    "display_name": "Research Field",
+    "definition": "The scholarly field or subfield that the paper primarily contributes to.",
+    "evidence_fields": ["title", "abstract", "keywords", "venue"],
+    "labels": [
+      {"label": "artificial_intelligence", "definition": "AI, machine learning, NLP, computer vision, robotics, or related computational intelligence work.", "aliases": ["AI", "machine learning", "large language model", "deep learning"]},
+      {"label": "computational_social_science", "definition": "Computational methods used to study social behavior, institutions, communication, policy, or society.", "aliases": ["social media", "platform governance", "digital trace"]},
+      {"label": "research_infrastructure", "definition": "Systems for scholarly search, literature management, science mapping, or research knowledge organization.", "aliases": ["literature knowledge graph", "paper search", "scientific discovery"]}
+    ]
+  },
+  {
+    "dimension_id": "method",
+    "display_name": "Research Method",
+    "definition": "The primary method, model, experimental design, or analytical approach used by the paper.",
+    "evidence_fields": ["abstract", "methods", "keywords"],
+    "labels": [
+      {"label": "large_language_models", "definition": "Use, analysis, adaptation, or evaluation of large language models.", "aliases": ["LLM", "GPT", "large language model"]},
+      {"label": "graph_methods", "definition": "Graph, network, knowledge-graph, citation-graph, or relation-graph methods.", "aliases": ["knowledge graph", "graph neural", "network"]}
+    ]
+  },
+  {
+    "dimension_id": "research_school",
+    "display_name": "Research School",
+    "definition": "The intellectual tradition, paradigm, or research community the paper aligns with.",
+    "evidence_fields": ["related_work", "abstract", "references"],
+    "labels": [
+      {"label": "symbolic_knowledge_representation", "definition": "Knowledge representation, ontology, semantic web, rule-based reasoning, or structured symbolic modeling.", "aliases": ["knowledge graph", "ontology"]},
+      {"label": "data_driven_prediction", "definition": "Predictive modeling and empirical pattern learning from data.", "aliases": ["prediction", "machine learning", "classification"]}
+    ]
+  },
+  {
+    "dimension_id": "industry",
+    "display_name": "Industry Application",
+    "definition": "The industry, sector, or applied setting where the paper's contribution can be used.",
+    "evidence_fields": ["abstract", "application", "keywords"],
+    "labels": [
+      {"label": "research_infrastructure", "definition": "Tools for scholarly search, literature review, research management, or scientific discovery.", "aliases": ["literature", "paper search", "scientific discovery"]},
+      {"label": "media_platforms", "definition": "Social media, online platforms, recommender systems, advertising, or content moderation.", "aliases": ["platform", "social media", "moderation"]}
+    ]
+  },
+  {
+    "dimension_id": "academic_lineage",
+    "display_name": "Academic Lineage",
+    "definition": "The prior concepts, methods, datasets, systems, or schools from which the paper inherits or extends ideas.",
+    "evidence_fields": ["abstract", "related_work", "references"],
+    "labels": [
+      {"label": "extends_prior_method", "definition": "The paper explicitly extends, improves, adapts, or replaces an earlier method."},
+      {"label": "bridges_two_streams", "definition": "The paper combines or transfers ideas between two research streams."}
+    ]
+  },
+  {
+    "dimension_id": "innovation_type",
+    "display_name": "Innovation Type",
+    "definition": "The kind of novelty claimed by the paper.",
+    "evidence_fields": ["abstract", "contribution", "conclusion"],
+    "labels": [
+      {"label": "method_innovation", "definition": "A new method, algorithm, model, or analytical procedure.", "aliases": ["introduce", "propose"]},
+      {"label": "resource_innovation", "definition": "A new dataset, benchmark, software tool, corpus, or infrastructure resource.", "aliases": ["benchmark", "dataset", "resource"]},
+      {"label": "theory_or_framework", "definition": "A new conceptual framework, schema, theory, or explanatory model.", "aliases": ["framework", "schema"]}
+    ]
+  }
+]

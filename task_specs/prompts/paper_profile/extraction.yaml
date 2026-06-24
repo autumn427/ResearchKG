@@ -1,0 +1,22 @@
+id: paper_profile_extraction
+category: paper_profile
+name: Paper Profile Extraction
+description: Extract scholarly provenance labels and evidence for one paper.
+task_variables:
+  - name: dimensions
+    required: true
+  - name: paper
+    required: true
+template: |
+  Build a non-hierarchical scholarly provenance profile for the paper.
+  Use the supplied dimensions as independent label axes, not as a hierarchy.
+  Every accepted label must include direct evidence from the paper text.
+
+  Dimensions:
+  {dimensions}
+
+  Paper:
+  {paper}
+
+  Return only JSON:
+  {"summary":"","contributions":[],"dimension_labels":[{"dimension_id":"","label":"","confidence":0.0,"evidence":[{"source":"","quote":"","rationale":""}],"rejected_alternatives":[]}],"entities":[]}

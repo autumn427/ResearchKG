@@ -1,0 +1,27 @@
+id: paper_attach
+category: paper_attach
+name: Paper Attach
+description: Attach a new paper profile to an existing lineage graph.
+task_variables:
+  - name: paper_profile
+    required: true
+  - name: candidate_nodes
+    required: true
+  - name: relation_types
+    required: true
+template: |
+  Attach the new paper to the existing scholarly lineage graph.
+  Do not invent hierarchical category nodes. Use only paper nodes, dimension-label nodes, and lineage relation edges.
+  Prefer evidence-grounded edges over keyword similarity.
+
+  Allowed relation types:
+  {relation_types}
+
+  Paper profile:
+  {paper_profile}
+
+  Candidate nodes:
+  {candidate_nodes}
+
+  Return only JSON:
+  {"edges":[{"source_id":"","target_id":"","relation_type":"","confidence":0.0,"evidence":[{"source":"","quote":"","rationale":""}],"why_not":[]}],"review_queue":[]}

@@ -6,10 +6,33 @@ examples/*_output/
 examples/*_output_ablations/
 examples/*_smoke_output/
 data/
+outputs/
+logs/
+run/
+
+.codex_stage/
+.runtime_tmp/
+.runtime_cache/
+*.bak
+*.bak_*
+*.tmp
+
+.env
+.env.*
+!.env.example
 config.yaml
 config.yml
 local_config.yaml
 local_config.yml
 local_config/
 configs/llm_secrets/
+.secrets/
 *.secrets.toml
+
+# Private evaluation/review artifacts derived from restricted paper data.
+configs/citation_review_approvals_*.json
+configs/evaluation_gold*.jsonl
+configs/retrieval_topics*.jsonl
+
+# Host-specific service definitions are deployed out of band.
+deploy/supervisor-*.ini

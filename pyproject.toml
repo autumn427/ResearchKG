@@ -12,7 +12,9 @@ license = { text = "MIT" }
 authors = [
   { name = "ResearchKG Contributors" }
 ]
-dependencies = []
+dependencies = [
+  "numpy>=2.2",
+]
 
 [project.optional-dependencies]
 research = [
@@ -23,6 +25,13 @@ research = [
   "pandas>=2.3",
   "scipy>=1.15",
 ]
+nli = [
+  "torch>=2.0",
+  "transformers>=4.40",
+]
+resolution = [
+  "pypinyin>=0.54",
+]
 
 [project.scripts]
 researchkg = "cli:main"
@@ -30,19 +39,46 @@ researchkg = "cli:main"
 [tool.setuptools]
 py-modules = [
   "cli",
+  "citation_enrichment",
+  "citation_lineage",
+  "citation_pagerank",
+  "claim_relations",
+  "claim_graph",
   "contracts",
+  "dimension_enrichment",
+  "evidence_quality",
+  "entity_graph",
+  "entity_resolution",
+  "external_citation_alignment",
   "fileio",
+  "graph_connectivity",
+  "graph_citation_walk",
+  "graph_viewer",
+  "graph_viewer_ui",
+  "hybrid_retrieval",
+  "incremental_graph",
+  "jsonl_snapshot",
   "lineage_graph",
+  "literature_review_agent",
   "llm_client",
   "models",
+  "neo4j_delta",
+  "neo4j_http",
+  "opinion_trace_agent",
   "paper_attach",
   "paper_attach_llm",
+  "paper_mutation",
   "paper_profile",
   "paper_profile_llm",
   "paper_retrieval",
   "pipeline",
   "provenance_schema",
+  "retrieval_evaluation_pool",
+  "retrieval_review_workflow",
   "schema_versions",
+  "semantic_index",
+  "system_evaluation",
+  "zszwx_crawler",
 ]
 
 [tool.pytest.ini_options]

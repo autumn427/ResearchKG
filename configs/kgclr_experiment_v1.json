@@ -1,0 +1,72 @@
+{
+  "experiment_id": "kgclr_multitopic_baseline_ablation_v1",
+  "db_path": "../data/processed/zszwx/entity_graph_v02/graph.db",
+  "topics_path": "retrieval_topics_v2.jsonl",
+  "semantic_model_path": "/tos-mlp-zgci/.researchkg_models/Erlangshen-Roberta-110M-NLI",
+  "frozen_evidence_manifest_path": "../outputs/kgclr_experiment_v1/evidence_manifest.json",
+  "neo4j_env_path": "../.secrets/neo4j.env",
+  "topic_ids": [
+    "retrieval.digital_manufacturing",
+    "retrieval.rural_finance",
+    "retrieval.platform_labor",
+    "retrieval.ai_ethics",
+    "retrieval.flexible_employment"
+  ],
+  "repetitions": 3,
+  "publication_threshold": 85,
+  "common_evaluator": true,
+  "max_api_calls": 255,
+  "graph_parameters": {
+    "depth": 2,
+    "branching": 4,
+    "max_nodes": 25,
+    "claim_limit": 3,
+    "max_context_chars": 60000,
+    "min_path_score": 0.05
+  },
+  "groups": [
+    {
+      "group_id": "A_prompt_only",
+      "method": "prompt_only",
+      "label": "A 直接提示（无检索证据）",
+      "rounds": 1,
+      "enabled": true
+    },
+    {
+      "group_id": "B_flat_rag",
+      "method": "flat_rag",
+      "label": "B 平面向量/词项RAG",
+      "rounds": 1,
+      "enabled": true
+    },
+    {
+      "group_id": "C_kg_no_review",
+      "method": "kg_no_review",
+      "label": "C 冻结图谱证据（无审稿循环）",
+      "rounds": 1,
+      "enabled": true
+    },
+    {
+      "group_id": "D_full_kgclr",
+      "method": "kg_review_loop",
+      "label": "D 完整KGCLR",
+      "rounds": 5,
+      "enabled": true
+    }
+  ],
+  "llm": {
+    "model": "deepseek-v4-pro@ctyun",
+    "base_url_env": "RESEARCHKG_LLM_BASE_URL",
+    "api_key_env": "RESEARCHKG_LLM_API_KEY",
+    "model_env": "RESEARCHKG_LLM_MODEL",
+    "generator_model_env": "RESEARCHKG_GENERATOR_MODEL",
+    "reviewer_model_env": "RESEARCHKG_REVIEWER_MODEL",
+    "evaluator_model_env": "RESEARCHKG_EVALUATOR_MODEL",
+    "api_mode": "chat_completions",
+    "json_mode": "response_format",
+    "temperature": 0,
+    "max_tokens": 16000,
+    "timeout_seconds": 600,
+    "reasoning_effort": "max"
+  }
+}

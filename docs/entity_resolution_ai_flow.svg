@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="520" viewBox="0 0 1900 520">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#52606d"/>
+    </marker>
+    <style>
+      .box { fill:#fff; stroke:#cbd5e1; stroke-width:2; rx:8; }
+      .strong { fill:#ecfdf5; stroke:#10b981; }
+      .ai { fill:#eff6ff; stroke:#3b82f6; }
+      .safe { fill:#fff7ed; stroke:#f59e0b; }
+      .final { fill:#f5f3ff; stroke:#8b5cf6; }
+      .line { fill:none; stroke:#52606d; stroke-width:2; marker-end:url(#arrow); }
+      .label { font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:22px; fill:#1f2937; text-anchor:middle; dominant-baseline:middle; }
+      .small { font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:18px; fill:#475569; text-anchor:middle; }
+      .branch { font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif; font-size:18px; fill:#334155; }
+    </style>
+  </defs>
+  <rect width="1900" height="520" fill="#ffffff"/>
+
+  <rect class="box" x="35" y="205" width="205" height="78"/>
+  <text class="label" x="137" y="244">原始作者/机构节点</text>
+  <path class="line" d="M240 244 H300"/>
+
+  <rect class="box" x="300" y="205" width="250" height="78"/>
+  <text class="label" x="425" y="244">名称标准化与候选召回</text>
+  <path class="line" d="M550 244 H610"/>
+
+  <rect class="box" x="610" y="205" width="220" height="78"/>
+  <text class="label" x="720" y="244">多维证据比较</text>
+  <path class="line" d="M830 244 H885"/>
+
+  <polygon points="965,174 1045,244 965,314 885,244" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+  <text class="label" x="965" y="244">消歧决策</text>
+
+  <path class="line" d="M965 174 V93 H1110"/>
+  <text class="branch" x="985" y="78">强证据</text>
+  <rect class="box strong" x="1110" y="54" width="205" height="78"/>
+  <text class="label" x="1212" y="93">自动确认</text>
+
+  <path class="line" d="M1045 244 H1110"/>
+  <text class="branch" x="1048" y="226">中等证据</text>
+  <rect class="box ai" x="1110" y="205" width="240" height="78"/>
+  <text class="label" x="1230" y="235">AI 双轮判定</text>
+  <text class="small" x="1230" y="263">一致且置信度 ≥ 0.90</text>
+
+  <path class="line" d="M965 314 V414 H1110"/>
+  <text class="branch" x="980" y="395">冲突或弱证据</text>
+  <rect class="box safe" x="1110" y="375" width="240" height="78"/>
+  <text class="label" x="1230" y="414">保持分离</text>
+
+  <path class="line" d="M1315 93 H1445 V164"/>
+  <path class="line" d="M1350 226 H1445 V164"/>
+  <text class="branch" x="1360" y="209">同一实体</text>
+  <rect class="box final" x="1445" y="125" width="205" height="78"/>
+  <text class="label" x="1547" y="164">规范实体节点</text>
+
+  <path class="line" d="M1350 263 H1400 V414 H1350"/>
+  <text class="branch" x="1370" y="300">不同实体 / 证据不足 / 两轮不一致</text>
+
+  <path class="line" d="M1650 164 H1710"/>
+  <rect class="box" x="1710" y="105" width="165" height="118"/>
+  <text class="label" x="1792" y="145">规范化搜索</text>
+  <text class="label" x="1792" y="178">统计与图谱展示</text>
+
+  <text class="small" x="950" y="495">原始节点和关系始终保留；AI 不确定时默认不合并</text>
+</svg>

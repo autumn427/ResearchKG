@@ -1,0 +1,29 @@
+{
+  "schema_version": "researchkg.kgclr_human_review.v1",
+  "instructions": [
+    "每个候选稿至少由2名、优选3名相关领域研究者独立盲评。",
+    "评审人不得看到组别、模型名称、自动评分或其他评审人的结果。",
+    "claim_support_precision需要逐条抽样核对正文声称与证据摘要/全文，不得用证据ID白名单通过率替代。",
+    "发现证据不足时记录not_verifiable，不强行判定为支持或不支持。",
+    "完成独立评分后再计算加权Kappa或ICC；在此之前不得汇总讨论改分。"
+  ],
+  "columns": [
+    {"name": "candidate_id", "type": "string", "required": true},
+    {"name": "reviewer_id", "type": "pseudonymous_string", "required": true},
+    {"name": "claim_id", "type": "string", "required": true},
+    {"name": "evidence_ids", "type": "string_list", "required": true},
+    {"name": "claim_support", "type": "enum", "values": ["supported", "partially_supported", "unsupported", "not_verifiable"], "required": true},
+    {"name": "citation_relation_boundary_ok", "type": "boolean", "required": true},
+    {"name": "cross_document_synthesis", "type": "integer_1_5", "required": true},
+    {"name": "academic_rigor", "type": "integer_1_5", "required": true},
+    {"name": "structure_readability", "type": "integer_1_5", "required": true},
+    {"name": "major_error", "type": "boolean", "required": true},
+    {"name": "comment", "type": "string", "required": false}
+  ],
+  "derived_metrics": {
+    "claim_support_precision": "(supported + 0.5 * partially_supported) / (supported + partially_supported + unsupported)",
+    "boundary_violation_rate": "count(citation_relation_boundary_ok=false) / reviewed_claims",
+    "major_error_rate": "count(major_error=true) / reviewed_candidates",
+    "expert_agent_score_agreement": "ICC or weighted Kappa, chosen before unblinding"
+  }
+}
